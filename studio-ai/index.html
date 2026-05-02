@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio AI — Designer Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --surface2: #F0EDE6;
+  --border: #E2DEDA;
+  --border2: #C8C2BB;
+  --ink: #1C1916;
+  --ink2: #4A4540;
+  --muted: #9B948C;
+  --accent: #E8410A;
+  --accent2: #F4622E;
+  --green: #2A7A52;
+  --shadow: 0 1px 3px rgba(28,25,22,0.08),0 4px 16px rgba(28,25,22,0.06);
+  --shadow-lg: 0 8px 32px rgba(28,25,22,0.12);
+  --radius: 14px;
+  --font-d: 'Playfair Display',serif;
+  --font-b: 'DM Sans',sans-serif;
+  --font-m: 'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font-b);overflow:hidden}
+.app{display:flex;height:100vh}
+/* Sidebar */
+.sidebar{width:78px;background:var(--ink);display:flex;flex-direction:column;align-items:center;padding:20px 0 24px;gap:4px;flex-shrink:0}
+.logo-mark{font-family:var(--font-d);font-size:9px;font-weight:700;color:#F7F5F0;letter-spacing:3px;writing-mode:vertical-rl;transform:rotate(180deg);padding-bottom:18px;margin-bottom:8px;border-bottom:1px solid rgba(247,245,240,0.12);width:100%;text-align:center}
+.nav-item{width:54px;height:54px;border-radius:12px;border:1px solid transparent;background:transparent;color:rgba(247,245,240,0.4);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:18px;transition:all .18s;position:relative}
+.nav-item span{font-size:7px;font-family:var(--font-m);letter-spacing:.8px;text-transform:uppercase}
+.nav-item:hover{background:rgba(247,245,240,0.08);color:rgba(247,245,240,.8)}
+.nav-item.active{background:var(--accent);color:white;border-color:var(--accent2)}
+.sb-space{flex:1}
+.set-btn{width:42px;height:42px;border-radius:10px;border:1px solid rgba(247,245,240,.15);background:transparent;color:rgba(247,245,240,.4);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .18s}
+.set-btn:hover{color:white;border-color:rgba(247,245,240,.4)}
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:56px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 26px;gap:14px;background:var(--surface);flex-shrink:0}
+.page-title{font-family:var(--font-d);font-size:18px;font-weight:700}
+.key-badges{margin-left:auto;display:flex;gap:8px}
+.badge{font-size:10px;font-family:var(--font-m);padding:3px 10px;border-radius:20px;letter-spacing:.5px}
+.badge-ok{background:rgba(42,122,82,.1);color:var(--green);border:1px solid rgba(42,122,82,.25)}
+.badge-no{background:rgba(232,65,10,.08);color:var(--accent);border:1px solid rgba(232,65,10,.2)}
+/* Panels */
+.panel{display:none;flex:1;overflow-y:auto;padding:26px;flex-direction:column;gap:18px}
+.panel.active{display:flex}
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card-label{font-size:10px;font-family:var(--font-m);font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+/* Forms */
+label{font-size:11px;font-family:var(--font-m);letter-spacing:1px;text-transform:uppercase;color:var(--ink2);display:block;margin-bottom:5px}
+textarea,input[type=text],input[type=password],select{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;color:var(--ink);font-family:var(--font-b);font-size:14px;padding:10px 13px;outline:none;transition:border-color .18s,box-shadow .18s}
+textarea:focus,input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,65,10,.08);background:white}
+textarea{resize:vertical;min-height:76px}
+/* Buttons */
+.btn{padding:10px 18px;border-radius:10px;border:none;font-family:var(--font-b);font-size:13px;font-weight:600;cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn-p{background:var(--accent);color:white}
+.btn-p:hover:not(:disabled){background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 12px rgba(232,65,10,.3)}
+.btn-p:disabled{opacity:.4;cursor:not-allowed}
+.btn-o{background:transparent;color:var(--ink2);border:1.5px solid var(--border2)}
+.btn-o:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:7px 13px;font-size:12px;border-radius:8px}
+/* Helpers */
+.row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:10px;flex:1;min-width:160px}
+/* Spinner */
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:white;border-radius:50%;animation:sp .7s linear infinite}
+.spin-d{border-color:rgba(28,25,22,.15);border-top-color:var(--accent)}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* Upload */
+.up-zone{border:2px dashed var(--border2);border-radius:10px;padding:18px;text-align:center;cursor:pointer;transition:all .18s;color:var(--muted);font-size:12px;background:var(--bg)}
+.up-zone:hover,.up-zone.drag{border-color:var(--accent);color:var(--accent);background:rgba(232,65,10,.04)}
+.up-zone .ico{font-size:22px;margin-bottom:5px}
+.up-thumb{width:60px;height:60px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border)}
+/* Home */
+.hero-h{font-family:var(--font-d);font-size:34px;font-weight:900;line-height:1.15}
+.hero-h em{font-style:italic;color:var(--accent)}
+.hero-s{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
+.tool-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.tool-tile{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:all .2s}
+.tool-tile:hover{border-color:var(--accent);box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.tile-ico{font-size:24px;margin-bottom:9px}
+.tile-name{font-family:var(--font-d);font-size:16px;font-weight:700;margin-bottom:4px}
+.tile-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.setup-card{background:var(--ink);border-radius:var(--radius);padding:18px 22px;color:rgba(247,245,240,.7);font-size:13px;line-height:1.8}
+.setup-card strong{color:white}
+.setup-card a{color:#F4A570;text-decoration:none}
+/* Flyer */
+.gen-grid{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}
+.step-badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:white;font-size:11px;font-weight:700;font-family:var(--font-m);flex-shrink:0}
+.step-row{display:flex;gap:9px;align-items:center;margin-bottom:12px}
+.step-lbl{font-size:12px;font-weight:600;color:var(--ink2);font-family:var(--font-m);text-transform:uppercase;letter-spacing:1px}
+.var-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.var-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;transition:all .2s}
+.var-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.var-num{padding:7px 12px;background:var(--bg);border-bottom:1px solid var(--border);font-size:9px;font-family:var(--font-m);letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.var-img{aspect-ratio:4/5;background:var(--surface2);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.var-img img{width:100%;height:100%;object-fit:cover}
+.var-ph{text-align:center;color:var(--muted);font-size:11px}
+.var-ph .ph-ico{font-size:24px;margin-bottom:6px}
+.var-prompt{padding:9px 11px;font-size:10px;color:var(--muted);line-height:1.5;border-top:1px solid var(--border);font-family:var(--font-m);max-height:72px;overflow-y:auto}
+.var-actions{padding:9px 11px;border-top:1px solid var(--border);display:flex;gap:6px}
+.prog-wrap{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-bar{height:100%;background:var(--accent);border-radius:2px;transition:width .4s}
+/* Chat */
+.chat-msgs{max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+.msg{padding:11px 15px;border-radius:12px;font-size:13px;line-height:1.7;max-width:85%;white-space:pre-wrap}
+.msg.user{background:var(--accent);color:white;align-self:flex-end;border-radius:12px 12px 2px 12px}
+.msg.ai{background:var(--surface2);color:var(--ink);border:1px solid var(--border);align-self:flex-start;border-radius:12px 12px 12px 2px}
+.msg.err{background:rgba(232,65,10,.08);color:var(--accent);border:1px solid rgba(232,65,10,.2);align-self:flex-start}
+/* BG */
+.ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ba-card{border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.ba-lbl{padding:7px 12px;background:var(--bg);border-bottom:1px solid var(--border);font-size:9px;font-family:var(--font-m);color:var(--muted);letter-spacing:1.5px}
+.ba-img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--surface2)}
+.ba-img img{max-width:100%;max-height:100%;object-fit:contain}
+/* TTS */
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--border);border:none;padding:0;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer}
+/* Modal */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(28,25,22,.6);backdrop-filter:blur(6px);z-index:100;align-items:center;justify-content:center}
+.modal-ov.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:30px;width:450px;max-width:95vw;display:flex;flex-direction:column;gap:18px;box-shadow:var(--shadow-lg)}
+.modal-title{font-family:var(--font-d);font-size:22px;font-weight:700}
+.hint{font-size:11px;color:var(--muted);margin-top:4px}
+.hint a{color:var(--accent);text-decoration:none}
+/* Scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.toast-wrap{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:8px;z-index:999}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="sidebar">
+  <div class="logo-mark">STUDIO AI</div>
+  <button class="nav-item active" data-p="home" onclick="nav('home',this)">🏠<span>Home</span></button>
+  <button class="nav-item" data-p="flyer" onclick="nav('flyer',this)">🎨<span>Flyer</span></button>
+  <button class="nav-item" data-p="chat" onclick="nav('chat',this)">🤖<span>Chat</span></button>
+  <button class="nav-item" data-p="bgrem" onclick="nav('bgrem',this)">✂️<span>BG Rem</span></button>
+  <button class="nav-item" data-p="tts" onclick="nav('tts',this)">🔊<span>TTS</span></button>
+  <div class="sb-space"></div>
+  <button class="set-btn" onclick="openSettings()">⚙️</button>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Studio AI</div>
+    <div class="key-badges" id="key-badges"></div>
+  </div>
+
+  <!-- HOME -->
+  <div class="panel active" id="panel-home">
+    <div>
+      <div class="hero-h">Your Personal<br><em>AI Design Studio</em></div>
+      <div class="hero-s">Professional AI tools built for graphic designers — all in one place.</div>
+    </div>
+    <div class="tool-grid">
+      <div class="tool-tile" onclick="nav('flyer',document.querySelector('[data-p=flyer]'))">
+        <div class="tile-ico">🎨</div>
+        <div class="tile-name">Flyer Generator</div>
+        <div class="tile-desc">4:5 ratio · Logo + Reference + Footer · 3 auto variants with DALL·E 3</div>
+      </div>
+      <div class="tool-tile" onclick="nav('chat',document.querySelector('[data-p=chat]'))">
+        <div class="tile-ico">🤖</div>
+        <div class="tile-name">GPT-4o Chat</div>
+        <div class="tile-desc">Copy, captions, content ideas, translations — powered by ChatGPT</div>
+      </div>
+      <div class="tool-tile" onclick="nav('bgrem',document.querySelector('[data-p=bgrem]'))">
+        <div class="tile-ico">✂️</div>
+        <div class="tile-name">BG Remover</div>
+        <div class="tile-desc">Instant background removal via remove.bg — 50 free/month</div>
+      </div>
+      <div class="tool-tile" onclick="nav('tts',document.querySelector('[data-p=tts]'))">
+        <div class="tile-ico">🔊</div>
+        <div class="tile-name">Text to Speech</div>
+        <div class="tile-desc">Convert any text to natural voice — completely free</div>
+      </div>
+    </div>
+    <div class="setup-card">
+      <strong>⚡ Setup</strong> — Click ⚙️ → Enter API Keys<br>
+      • OpenAI: <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a> — Chat + Images<br>
+      • remove.bg: <a href="https://www.remove.bg/api" target="_blank">remove.bg/api</a> — 50 free/month<br>
+      • TTS: No key needed 🎉
+    </div>
+  </div>
+
+  <!-- FLYER GENERATOR -->
+  <div class="panel" id="panel-flyer">
+    <div class="gen-grid">
+      <!-- Left inputs -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="step-row"><div class="step-badge">1</div><div class="step-lbl">Flyer Content</div></div>
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <div><label>Business / Event Name</label><input type="text" id="f-name" placeholder="e.g. Spice Garden Restaurant"></div>
+            <div><label>Offer / Content</label><textarea id="f-offer" rows="3" placeholder="e.g. Monday Madness — Buy 1 Get 1 FREE Biryani!"></textarea></div>
+            <div><label>Color Theme</label>
+              <select id="f-color">
+                <option value="warm red and gold Indian festive colors">🔴 Red & Gold (Festive)</option>
+                <option value="vibrant saffron orange and white">🟠 Saffron & White</option>
+                <option value="deep green and cream elegant">🟢 Green & Cream (Elegant)</option>
+                <option value="royal blue and gold premium">🔵 Royal Blue & Gold</option>
+                <option value="bold black and yellow high contrast">⚫ Black & Yellow (Bold)</option>
+                <option value="soft pastel pink and white minimal">🌸 Pastel Pink (Minimal)</option>
+                <option value="maroon and gold traditional Indian">🟤 Maroon & Gold (Traditional)</option>
+              </select>
+            </div>
+            <div><label>Flyer Style</label>
+              <select id="f-style">
+                <option value="modern trendy social media poster design">Modern & Trendy</option>
+                <option value="traditional Indian restaurant festive decorative">Traditional Indian Festive</option>
+                <option value="minimal clean professional whitespace">Minimal & Clean</option>
+                <option value="bold typographic large text impact design">Bold Typographic</option>
+                <option value="luxury premium elegant fine dining">Luxury / Premium</option>
+                <option value="playful fun colorful street food vibe">Playful & Fun</option>
+              </select>
+            </div>
+            <div><label>Footer Row</label><input type="text" id="f-footer" placeholder="📍 Address  |  📞 Phone  |  🌐 Website"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="step-row"><div class="step-badge">2</div><div class="step-lbl">Attach Images (Optional)</div></div>
+          <div class="row">
+            <div class="col">
+              <label>Logo</label>
+              <div class="up-zone" id="logo-zone" onclick="document.getElementById('logo-inp').click()"><div class="ico">🏷️</div><div>Upload Logo</div></div>
+              <input type="file" id="logo-inp" accept="image/*" style="display:none" onchange="handleLogo(event)">
+            </div>
+            <div class="col">
+              <label>Reference Image</label>
+              <div class="up-zone" id="ref-zone" onclick="document.getElementById('ref-inp').click()"><div class="ico">🖼️</div><div>Upload Reference</div></div>
+              <input type="file" id="ref-inp" accept="image/*" style="display:none" onchange="handleRef(event)">
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-p" style="width:100%;justify-content:center;padding:13px" onclick="genFlyers()" id="gen-btn">✨ Generate 3 Flyer Variants</button>
+
+        <div id="prog-wrap" style="display:none;flex-direction:column;gap:6px">
+          <div style="font-size:11px;color:var(--muted);font-family:var(--font-m)" id="prog-lbl">Preparing...</div>
+          <div class="prog-wrap"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- Right results -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="padding:16px">
+          <div class="card-label">Generated Variants — 4:5 Ratio (1080×1350)</div>
+          <div class="var-grid" id="var-grid">
+            <div class="var-card"><div class="var-num">Variant 01</div><div class="var-img"><div class="var-ph"><div class="ph-ico">🎨</div>Awaiting generation</div></div></div>
+            <div class="var-card"><div class="var-num">Variant 02</div><div class="var-img"><div class="var-ph"><div class="ph-ico">🎨</div>Awaiting generation</div></div></div>
+            <div class="var-card"><div class="var-num">Variant 03</div><div class="var-img"><div class="var-ph"><div class="ph-ico">🎨</div>Awaiting generation</div></div></div>
+          </div>
+        </div>
+        <div class="card" id="prompts-card" style="display:none;padding:16px">
+          <div class="card-label">Auto-Generated Prompts</div>
+          <div id="prompts-display" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="panel" id="panel-chat">
+    <div class="card" style="flex:1">
+      <div class="card-label">GPT-4o Chat</div>
+      <div class="chat-msgs" id="chat-msgs"><div class="msg ai">👋 Hello! I'm GPT-4o. Ask me anything!</div></div>
+    </div>
+    <div class="card">
+      <textarea id="chat-in" placeholder="Type your message... (Ctrl+Enter to send)" rows="3" onkeydown="if(event.ctrlKey&&event.key==='Enter')sendChat()"></textarea>
+      <div class="row" style="margin-top:10px">
+        <span style="font-size:11px;color:var(--muted);font-family:var(--font-m)">Ctrl+Enter to send</span>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn btn-o btn-sm" onclick="clearChat()">Clear</button>
+          <button class="btn btn-p btn-sm" onclick="sendChat()" id="chat-btn">Send →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BG REMOVE -->
+  <div class="panel" id="panel-bgrem">
+    <div class="card">
+      <div class="card-label">Upload Image</div>
+      <div class="up-zone" id="bg-zone" onclick="document.getElementById('bg-inp').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="bgDrop(event)">
+        <div class="ico">🖼️</div><div>Click or drag & drop</div><div style="font-size:11px;margin-top:3px">JPG, PNG, WEBP</div>
+      </div>
+      <input type="file" id="bg-inp" accept="image/*" style="display:none" onchange="loadBg(event)">
+      <div id="bg-ctrl" style="display:none;margin-top:12px">
+        <div class="row" style="margin-bottom:10px;align-items:center">
+          <img id="bg-prev" style="height:72px;border-radius:8px;border:1px solid var(--border)">
+          <span id="bg-fname" style="font-size:12px;color:var(--ink2)"></span>
+        </div>
+        <div class="row">
+          <button class="btn btn-p" onclick="removeBg()" id="bg-btn">✂️ Remove Background</button>
+          <button class="btn btn-o" onclick="resetBg()">↩ Reset</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="bg-res" style="display:none">
+      <div class="card-label">Result</div>
+      <div class="ba-grid">
+        <div class="ba-card"><div class="ba-lbl">ORIGINAL</div><div class="ba-img"><img id="ba-bef"></div></div>
+        <div class="ba-card"><div class="ba-lbl">BACKGROUND REMOVED</div><div class="ba-img" style="background:repeating-conic-gradient(#ddd 0% 25%,white 0% 50%) 0 0/20px 20px"><img id="ba-aft"></div></div>
+      </div>
+      <div style="margin-top:10px"><a id="bg-dl" class="btn btn-o btn-sm" download>⬇️ Download PNG</a></div>
+    </div>
+  </div>
+
+  <!-- TTS -->
+  <div class="panel" id="panel-tts">
+    <div class="card"><div class="card-label">Enter Text</div><textarea id="tts-txt" placeholder="Type or paste text here..." rows="8"></textarea></div>
+    <div class="card">
+      <div class="card-label">Voice Settings</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div><label>Voice</label><select id="tts-voice"></select></div>
+        <div><label>Speed: <span id="r-v">1.0</span>×</label><input type="range" id="tts-rate" min="0.5" max="2" step="0.1" value="1" oninput="document.getElementById('r-v').textContent=parseFloat(this.value).toFixed(1)"></div>
+        <div><label>Pitch: <span id="p-v">1.0</span></label><input type="range" id="tts-pitch" min="0.5" max="2" step="0.1" value="1" oninput="document.getElementById('p-v').textContent=parseFloat(this.value).toFixed(1)"></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn btn-p" onclick="speak()">🔊 Speak</button>
+        <button class="btn btn-o" onclick="stopSpeak()">⏹ Stop</button>
+        <button class="btn btn-o" onclick="document.getElementById('tts-txt').value=''">🗑 Clear</button>
+      </div>
+      <div id="tts-st" style="font-size:12px;color:var(--muted);margin-top:10px;font-family:var(--font-m)"></div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- Modal -->
+<div class="modal-ov" id="settings-modal">
+  <div class="modal">
+    <div class="modal-title">API Key Settings</div>
+    <div style="background:rgba(42,122,82,.06);border:1px solid rgba(42,122,82,.2);border-radius:10px;padding:14px;font-size:12px;color:var(--green);line-height:1.7">
+      🔒 <strong>OpenAI key is securely stored in Netlify backend.</strong><br>
+      Only remove.bg key is needed here.
+    </div>
+    <div><label>remove.bg API Key</label><input type="password" id="s-rbg" placeholder="your-key-here"><div class="hint">50 free/month → <a href="https://www.remove.bg/api" target="_blank">remove.bg/api</a></div></div>
+    <div style="background:rgba(42,122,82,.06);border:1px solid rgba(42,122,82,.2);border-radius:10px;padding:12px;font-size:12px;color:var(--green)">🔒 Keys saved locally in your browser only.</div>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-o" onclick="closeSettings()">Cancel</button>
+      <button class="btn btn-p" onclick="saveSettings()">Save Keys</button>
+    </div>
+  </div>
+</div>
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+let removebgKey=localStorage.getItem('rbg_k')||'';
+let chatHistory=[];
+let bgRaw=null,logoB64=null,logoMime=null,refB64=null,refMime=null;
+
+window.addEventListener('load',()=>{
+  updateBadges();loadVoices();
+  if(typeof speechSynthesis!=='undefined'&&speechSynthesis.onvoiceschanged!==undefined)
+    speechSynthesis.onvoiceschanged=loadVoices;
+});
+
+const TITLES={home:'Studio AI',flyer:'Flyer Generator',chat:'GPT-4o Chat',bgrem:'Background Remover',tts:'Text to Speech'};
+function nav(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  document.getElementById('page-title').textContent=TITLES[id]||id;
+}
+
+function openSettings(){document.getElementById('s-rbg').value=removebgKey;document.getElementById('settings-modal').classList.add('open');}
+function closeSettings(){document.getElementById('settings-modal').classList.remove('open');}
+function saveSettings(){removebgKey=document.getElementById('s-rbg').value.trim();localStorage.setItem('rbg_k',removebgKey);updateBadges();closeSettings();toast('✅ Key saved!');}
+function updateBadges(){const el=document.getElementById('key-badges');el.innerHTML=`<span class="badge badge-ok">✓ OpenAI (Backend)</span><span class="badge ${removebgKey?'badge-ok':'badge-no'}">${removebgKey?'✓ remove.bg':'✗ remove.bg'}</span>`;}
+
+function toast(msg,dur=2500){const t=document.createElement('div');t.textContent=msg;Object.assign(t.style,{background:'#1C1916',color:'#F7F5F0',borderRadius:'10px',padding:'10px 16px',fontSize:'13px',fontFamily:'var(--font-m)'});document.getElementById('toasts').appendChild(t);setTimeout(()=>t.remove(),dur);}
+
+// ── Logo & Ref upload ──
+function handleLogo(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const src=ev.target.result;logoB64=src.split(',')[1];logoMime=f.type;document.getElementById('logo-zone').innerHTML=`<img src="${src}" class="up-thumb"><div style="font-size:10px;margin-top:5px;color:var(--green)">✓ Logo uploaded</div>`;};r.readAsDataURL(f);}
+function handleRef(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const src=ev.target.result;refB64=src.split(',')[1];refMime=f.type;document.getElementById('ref-zone').innerHTML=`<img src="${src}" class="up-thumb"><div style="font-size:10px;margin-top:5px;color:var(--green)">✓ Reference uploaded</div>`;};r.readAsDataURL(f);}
+
+function setP(pct,lbl){document.getElementById('prog-bar').style.width=pct+'%';document.getElementById('prog-lbl').textContent=lbl;}
+
+// ── GPT call — Netlify backend ──
+async function gpt(messages,maxTok=1000){
+  const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages})});
+  const d=await res.json();if(d.error)throw new Error(d.error);
+  return d.reply||'';
+}
+
+// ── Image call — Netlify backend ──
+async function generateImageFromPrompt(prompt){
+  const res=await fetch('/api/image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
+  const d=await res.json();if(d.error)throw new Error(d.error);
+  return d.url||'';
+}
+
+// ── Flyer Generator ──
+async function genFlyers(){
+  const name=document.getElementById('f-name').value.trim();
+  const offer=document.getElementById('f-offer').value.trim();
+  const footer=document.getElementById('f-footer').value.trim();
+  const color=document.getElementById('f-color').value;
+  const style=document.getElementById('f-style').value;
+  if(!name||!offer){toast('❌ Business name and offer text enter చేయండి!');return;}
+
+  const btn=document.getElementById('gen-btn');
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Working...';
+  document.getElementById('prog-wrap').style.display='flex';
+  setP(5,'Preparing...');
+
+  // Reset cards
+  document.getElementById('var-grid').innerHTML=[1,2,3].map(n=>`
+    <div class="var-card" id="vc-${n}">
+      <div class="var-num">Variant 0${n}</div>
+      <div class="var-img" id="vi-${n}"><div class="var-ph"><div class="ph-ico"><span class="spin spin-d"></span></div><div style="margin-top:8px">Generating...</div></div></div>
+    </div>`).join('');
+  document.getElementById('prompts-card').style.display='none';
+
+  try{
+    // Step1: Analyze images
+    setP(12,'Step 1/3 — Analyzing uploaded images...');
+    let logoDesc='',refDesc='';
+    if(logoB64){logoDesc=await gpt([{role:'user',content:[{type:'image_url',image_url:{url:`data:${logoMime};base64,${logoB64}`}},{type:'text',text:'Describe this logo briefly: colors, shapes, text, style. 1-2 sentences.'}]}],120);}
+    if(refB64){refDesc=await gpt([{role:'user',content:[{type:'image_url',image_url:{url:`data:${refMime};base64,${refB64}`}},{type:'text',text:'Describe the design style, layout, mood and color palette of this reference image. 2 sentences.'}]}],150);}
+
+    // Step2: Generate 3 prompts
+    setP(30,'Step 2/3 — Creating 3 unique prompts...');
+    const sys=`You are an expert graphic designer and DALL-E 3 prompt engineer. Generate exactly 3 distinct DALL-E 3 prompts for promotional flyers. Return ONLY a valid JSON array of 3 strings, no markdown, no explanation.`;
+    const usr=`Create 3 different DALL-E 3 prompts for a 4:5 portrait promotional flyer with these details:
+Business: ${name}
+Offer/Content: ${offer}
+Footer: ${footer||'Not specified'}
+Color theme: ${color}
+Visual style: ${style}
+${logoDesc?`Logo: ${logoDesc}`:''}
+${refDesc?`Reference style: ${refDesc}`:''}
+
+Each prompt must:
+- Describe a complete professional promotional flyer design
+- Include the actual text content visually integrated
+- Use the specified colors and style
+- Have a different layout/composition (top-heavy, centered, bottom-heavy)
+- Include relevant food/decorative imagery
+- Be detailed (150+ words each)
+- Specify "4:5 portrait format flyer"
+
+Return ONLY: ["prompt1","prompt2","prompt3"]`;
+
+    const raw=await gpt([{role:'system',content:sys},{role:'user',content:usr}],1500);
+    let prompts;
+    try{const c=raw.replace(/```json|```/g,'').trim();prompts=JSON.parse(c);}
+    catch{const m=raw.match(/"([^"]{60,})"/g);if(m&&m.length>=3){prompts=m.slice(0,3).map(x=>x.replace(/^"|"$/g,''));}else throw new Error('Prompt generation failed. Try again.');}
+
+    // Show prompts panel
+    document.getElementById('prompts-display').innerHTML=prompts.map((p,i)=>`
+      <div style="padding:10px;background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+        <div style="font-size:9px;font-family:var(--font-m);color:var(--accent);margin-bottom:4px;letter-spacing:1px">VARIANT ${i+1} PROMPT</div>
+        <div style="font-size:11px;color:var(--ink2);line-height:1.6">${p}</div>
+      </div>`).join('');
+    document.getElementById('prompts-card').style.display='block';
+
+    // Step3: Generate images
+    for(let i=0;i<3;i++){
+      setP(40+(i*20),`Step 3/3 — Generating image ${i+1} of 3...`);
+      const vi=document.getElementById(`vi-${i+1}`);
+      const vc=document.getElementById(`vc-${i+1}`);
+      try{
+        const url=await generateImageFromPrompt(prompts[i]);
+        if(!url)throw new Error('No image');
+        vi.innerHTML=`<img src="${url}" alt="Variant ${i+1}">`;
+        vc.innerHTML+=`<div class="var-actions"><a href="${url}" target="_blank" class="btn btn-o btn-sm" style="flex:1;justify-content:center">⬇️ Open & Save</a></div>`;
+      }catch(e){vi.innerHTML=`<div class="var-ph" style="color:var(--accent)"><div class="ph-ico">❌</div><div style="font-size:10px;padding:0 8px">${e.message}</div></div>`;}
+    }
+
+    setP(100,'✅ All 3 variants ready!');
+    toast('🎨 3 Flyer variants generated!');
+  }catch(e){toast('❌ '+e.message,4000);setP(0,'Error');}
+  btn.disabled=false;btn.innerHTML='✨ Generate 3 Flyer Variants';
+}
+
+// ── Chat ──
+async function sendChat(){
+  const inp=document.getElementById('chat-in');const text=inp.value.trim();if(!text)return;
+  const msgs=document.getElementById('chat-msgs');
+  msgs.innerHTML+=`<div class="msg user">${esc(text)}</div>`;
+  inp.value='';chatHistory.push({role:'user',content:text});
+  const ld=document.createElement('div');ld.className='msg ai';ld.innerHTML='<span class="spin spin-d"></span>';msgs.appendChild(ld);msgs.scrollTop=msgs.scrollHeight;
+  document.getElementById('chat-btn').disabled=true;
+  try{const r=await gpt(chatHistory);chatHistory.push({role:'assistant',content:r});ld.innerHTML=esc(r);}
+  catch(e){ld.className='msg err';ld.textContent='❌ '+e.message;}
+  document.getElementById('chat-btn').disabled=false;msgs.scrollTop=msgs.scrollHeight;
+}
+function clearChat(){chatHistory=[];document.getElementById('chat-msgs').innerHTML='<div class="msg ai">Chat cleared! Ready to help.</div>';}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+
+// ── BG Remove ──
+function bgDrop(e){e.preventDefault();document.getElementById('bg-zone').classList.remove('drag');const f=e.dataTransfer.files[0];if(f)loadBgData(f);}
+function loadBg(e){const f=e.target.files[0];if(f)loadBgData(f);}
+function loadBgData(file){const r=new FileReader();r.onload=ev=>{bgRaw=ev.target.result;document.getElementById('bg-prev').src=bgRaw;document.getElementById('bg-fname').textContent=file.name;document.getElementById('bg-ctrl').style.display='block';document.getElementById('bg-res').style.display='none';document.getElementById('ba-bef').src=bgRaw;};r.readAsDataURL(file);}
+async function removeBg(){
+  if(!removebgKey){toast('❌ remove.bg key enter చేయండి!');openSettings();return;}
+  if(!bgRaw)return;
+  const btn=document.getElementById('bg-btn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Processing...';
+  try{const blob=await(await fetch(bgRaw)).blob();const fd=new FormData();fd.append('image_file',blob,'img.png');fd.append('size','auto');
+    const res=await fetch('https://api.remove.bg/v1.0/removebg',{method:'POST',headers:{'X-Api-Key':removebgKey},body:fd});
+    if(!res.ok){const e=await res.json();throw new Error(e.errors?.[0]?.title||'Error');}
+    const url=URL.createObjectURL(await res.blob());
+    document.getElementById('ba-aft').src=url;document.getElementById('bg-dl').href=url;document.getElementById('bg-res').style.display='block';toast('✅ Done!');
+  }catch(e){toast('❌ '+e.message,4000);}
+  btn.disabled=false;btn.innerHTML='✂️ Remove Background';
+}
+function resetBg(){bgRaw=null;document.getElementById('bg-ctrl').style.display='none';document.getElementById('bg-res').style.display='none';document.getElementById('bg-inp').value='';}
+
+// ── TTS ──
+function loadVoices(){if(typeof speechSynthesis==='undefined')return;const s=document.getElementById('tts-voice');const v=speechSynthesis.getVoices();if(!v.length)return;s.innerHTML=v.map((x,i)=>`<option value="${i}">${x.name} (${x.lang})</option>`).join('');}
+function speak(){
+  if(typeof speechSynthesis==='undefined'){toast('❌ Use Chrome for TTS!');return;}
+  const t=document.getElementById('tts-txt').value.trim();if(!t){toast('Text enter చేయండి!');return;}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
+  const v=speechSynthesis.getVoices();const i=document.getElementById('tts-voice').value;if(v[i])u.voice=v[i];
+  u.rate=parseFloat(document.getElementById('tts-rate').value);u.pitch=parseFloat(document.getElementById('tts-pitch').value);
+  u.onstart=()=>{document.getElementById('tts-st').textContent='🔊 Speaking...';};
+  u.onend=()=>{document.getElementById('tts-st').textContent='✅ Done!';};
+  speechSynthesis.speak(u);
+}
+function stopSpeak(){if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel();document.getElementById('tts-st').textContent='⏹ Stopped.';}
+</script>
+</body>
+</html>
